@@ -6,10 +6,14 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Typeface;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.AttributeSet;
 import android.view.View;
 
 public class PixelSplashView extends View {
+
+    private static final String FULL_TEXT = "שולה מוקשים";
 
     private final Paint paint = new Paint();
     private boolean[][] pixels;
@@ -17,11 +21,17 @@ public class PixelSplashView extends View {
     private int rows;
     private int columns;
 
+    private int charCount = 1; // כמה אותיות נחשפות כרגע
+    private final Handler animationHandler = new Handler(Looper.getMainLooper());
+    private boolean isAnimating = false;
+
     public PixelSplashView(Context context) {
         super(context);
     }
 
-    public PixelSplashView(Context context, AttributeSet attrs) {super(context, attrs);}
+    public PixelSplashView(Context context, AttributeSet attrs) {
+        super(context, attrs);
+    }
 
     public PixelSplashView(Context context, AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
@@ -31,17 +41,34 @@ public class PixelSplashView extends View {
         return Math.max(1, (int) (value * getResources().getDisplayMetrics().density + 0.5f));
     }
 
+    private void startTypewriterAnimation() {
+        if (isAnimating) return;
+        isAnimating = true;
+
+        Runnable runnable = new Runnable() {
+            @Override
+            public void run() {
+                if (charCount < FULL_TEXT.length()) {
+                    charCount++;
+                    pixels = null; // מאפס כדי לחשב מחדש את הפיקסלים עם האות הנוספת
+                    invalidate();  // גורם לאנדרואיד לקרוא שוב ל-onDraw ולצייר את המסך מחדש!
+                    animationHandler.postDelayed(this, 250); // מהירות הופעת האותיות (איטי יותר ונעים לעין)
+                }
+            }
+        };
+        animationHandler.postDelayed(runnable, 350); // השהייה קלה לפני תחילת האות השנייה
+    }
+
     private void createPixelText(int width, int height) {
         cellSize = dp(3);
         columns = width / cellSize;
         rows = height / cellSize;
         pixels = new boolean[rows][columns];
 
-        // יצירת תמונה קטנטנה בגודל של רשת התאים בלבד (מהיר פי 100!)
         Bitmap smallBitmap = Bitmap.createBitmap(columns, rows, Bitmap.Config.ARGB_8888);
         Canvas tempCanvas = new Canvas(smallBitmap);
 
-        Paint textPaint = new Paint(); // בלי ANTI_ALIAS כדי לקבל פיקסלים חדים!
+        Paint textPaint = new Paint();
         textPaint.setColor(Color.WHITE);
         textPaint.setTextSize(columns * 0.14f);
         textPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
@@ -51,9 +78,11 @@ public class PixelSplashView extends View {
         float xCenter = columns / 2f;
         float yCenter = (rows / 2f) - ((fontMetrics.ascent + fontMetrics.descent) / 2f);
 
-        tempCanvas.drawText("שולה מוקשים", xCenter, yCenter, textPaint);
+        // חיתוך הטקסט לפי כמות האותיות שנחשפו עד כה
+        String textToDraw = FULL_TEXT.substring(0, Math.min(charCount, FULL_TEXT.length()));
+        tempCanvas.drawText(textToDraw, xCenter, yCenter, textPaint);
 
-        // קריאה מהירה של הפיקסלים ישירות למערך
+        // קריאה מהירה של הפיקסלים למערך
         for (int row = 0; row < rows; row++) {
             for (int col = 0; col < columns; col++) {
                 pixels[row][col] = Color.alpha(smallBitmap.getPixel(col, row)) > 50;
@@ -72,7 +101,12 @@ public class PixelSplashView extends View {
         int h = getHeight();
         if (w <= 0 || h <= 0) return;
 
-        // Build the pixel grid right inside onDraw if it hasn't been created yet
+        // התחלת האנימציה ברגע שהרכיב עולה לראשונה
+        if (!isAnimating) {
+            startTypewriterAnimation();
+        }
+
+        // חישוב הפיקסלים עבור מספר האותיות הנוכחי
         if (pixels == null) {
             createPixelText(w, h);
         }

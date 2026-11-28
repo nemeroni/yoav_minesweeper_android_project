@@ -1,77 +1,123 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:gravity="center"
+    android:padding="24dp"
+    android:background="#000000"
     tools:context=".LoginActivity">
 
+    <!-- Screen Title -->
     <TextView
+        android:id="@+id/TvTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textSize="80dp"
+        android:textSize="64sp"
         android:text="כניסה"
         android:textColor="#09D110"
-        />
+        android:textStyle="bold"
+        android:layout_marginBottom="20dp" />
+
+    <!-- Username Input -->
     <EditText
         android:id="@+id/EdUser"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textSize="30sp"
+        android:textSize="22sp"
         android:hint="הכנס שם משתמש"
+        android:gravity="right"
         android:textColor="#09D110"
         android:backgroundTint="#09D110"
-        android:textColorHint="#09D110"/>
+        android:textColorHint="#6609D110"
+        android:layout_marginBottom="10dp" />
 
+    <!-- Email Input (Visible only in Sign-Up mode) -->
+    <EditText
+        android:id="@+id/EdEmail"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="22sp"
+        android:inputType="textEmailAddress"
+        android:gravity="right"
+        android:hint="הכנס אימייל"
+        android:textColor="#09D110"
+        android:backgroundTint="#09D110"
+        android:textColorHint="#6609D110"
+        android:layout_marginBottom="10dp"
+        android:visibility="gone" />
+
+    <!-- Password Input -->
     <EditText
         android:id="@+id/EdPass"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textSize="30sp"
-        android:hint="הכנס ססמא"
+        android:textSize="22sp"
+        android:inputType="textPassword"
+        android:gravity="right"
+        android:textDirection="rtl"
+        android:hint="הכנס סיסמה"
         android:textColor="#09D110"
         android:backgroundTint="#09D110"
-        android:textColorHint="#09D110"/>
+        android:textColorHint="#6609D110"
+        android:layout_marginBottom="10dp" />
 
+    <!-- Confirm Password Input (Visible only in Sign-Up mode) -->
+    <EditText
+        android:id="@+id/EdConfirmPass"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="22sp"
+        android:inputType="textPassword"
+        android:hint="אימות סיסמה"
+        android:gravity="right"
+        android:textColor="#09D110"
+        android:backgroundTint="#09D110"
+        android:textColorHint="#6609D110"
+        android:layout_marginBottom="10dp"
+        android:visibility="gone" />
+
+    <!-- Buttons Row -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:layout_marginTop="16dp">
 
         <Button
-            android:id="@+id/BtnForgotpas"
-            android:layout_width="wrap_content"
+            android:id="@+id/BtnForgotPas"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="שכחת סיסמא?"
             android:backgroundTint="#09D110"
             android:textColor="@color/black"
-            />
+            android:layout_marginEnd="4dp" />
 
         <Button
-            android:id="@+id/BtnLogin"
-            android:layout_width="wrap_content"
+            android:id="@+id/BtnMainAction"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="כניסה"
             android:backgroundTint="#09D110"
             android:textColor="@color/black"
-            />
+            android:textStyle="bold"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp" />
 
         <Button
-            android:id="@+id/BtnSignUp"
-            android:layout_width="wrap_content"
+            android:id="@+id/BtnToggleMode"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="לרישום"
             android:backgroundTint="#09D110"
             android:textColor="@color/black"
-            />
+            android:layout_marginStart="4dp" />
 
     </LinearLayout>
-
 
 </LinearLayout>
