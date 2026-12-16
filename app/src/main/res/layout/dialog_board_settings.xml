@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="20dp"
+    android:background="#0A1A0A">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:text="התאמת לוח ומוקשים"
+        android:textColor="#09D110"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="16dp" />
+
+    <!-- Quick Presets Row -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginBottom="16dp">
+
+        <Button
+            android:id="@+id/BtnPresetEasy"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:text="קל (9x9)"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:backgroundTint="#0D3B0E"
+            android:textColor="#09D110"
+            android:layout_marginEnd="4dp" />
+
+        <Button
+            android:id="@+id/BtnPresetMed"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:text="בינוני (12x12)"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:backgroundTint="#0D3B0E"
+            android:textColor="#09D110"
+            android:layout_marginHorizontal="4dp" />
+
+        <Button
+            android:id="@+id/BtnPresetHard"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:text="קשה (16x16)"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:backgroundTint="#0D3B0E"
+            android:textColor="#09D110"
+            android:layout_marginStart="4dp" />
+
+    </LinearLayout>
+
+    <!-- Rows Slider -->
+    <TextView
+        android:id="@+id/TvRowsLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="שורות: 9"
+        android:textColor="#09D110"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <SeekBar
+        android:id="@+id/SeekRows"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:max="19"
+        android:progress="4"
+        android:progressTint="#09D110"
+        android:thumbTint="#09D110"
+        android:progressBackgroundTint="#3309D110"
+        android:layout_marginBottom="12dp" />
+
+    <!-- Columns Slider -->
+    <TextView
+        android:id="@+id/TvColsLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="עמודות: 9"
+        android:textColor="#09D110"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <SeekBar
+        android:id="@+id/SeekCols"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:max="19"
+        android:progress="4"
+        android:progressTint="#09D110"
+        android:thumbTint="#09D110"
+        android:progressBackgroundTint="#3309D110"
+        android:layout_marginBottom="12dp" />
+
+    <!-- Mine Density Slider -->
+    <TextView
+        android:id="@+id/TvDensityLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="צפיפות מוקשים: 12% (10 מוקשים)"
+        android:textColor="#09D110"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <SeekBar
+        android:id="@+id/SeekDensity"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:max="35"
+        android:progress="7"
+        android:progressTint="#09D110"
+        android:thumbTint="#09D110"
+        android:progressBackgroundTint="#3309D110"
+        android:layout_marginBottom="16dp" />
+
+    <!-- Action Buttons -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/BtnCancelSettings"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:text="ביטול"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:backgroundTint="#1F1F1F"
+            android:textColor="#09D110"
+            android:layout_marginEnd="6dp" />
+
+        <Button
+            android:id="@+id/BtnApplySettings"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:text="התחל משחק"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:backgroundTint="#09D110"
+            android:textColor="@color/black"
+            android:layout_marginStart="6dp" />
+
+    </LinearLayout>
+
+</LinearLayout>

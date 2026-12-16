@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="24dp"
+    android:background="#000000"
+    tools:context=".HomeActivity">
+
+    <!-- Welcome Message in the upper-right corner -->
+    <TextView
+        android:id="@+id/TvWelcome"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|right"
+        android:text="תפריט ראשי"
+        android:textSize="22sp"
+        android:textColor="#9909D110" />
+
+    <!-- Centered Title and Buttons -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:orientation="vertical"
+        android:gravity="center">
+
+        <!-- Game Title -->
+        <TextView
+            android:id="@+id/TvHomeTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="שולה מוקשים"
+            android:textSize="48sp"
+            android:textColor="#09D110"
+            android:textStyle="bold"
+            android:layout_marginBottom="40dp" />
+
+        <!-- Play Game Button -->
+        <Button
+            android:id="@+id/BtnPlay"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:text="התחל משחק"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:backgroundTint="#09D110"
+            android:textColor="@color/black"
+            android:layout_marginBottom="16dp" />
+
+        <!-- Options Menu Button -->
+        <Button
+            android:id="@+id/BtnOptions"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:text="אפשרויות"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:backgroundTint="#09D110"
+            android:textColor="@color/black"
+            android:layout_marginBottom="16dp" />
+
+        <!-- Shop Button -->
+        <Button
+            android:id="@+id/BtnShop"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:text="חנות"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:backgroundTint="#09D110"
+            android:textColor="@color/black" />
+
+    </LinearLayout>
+
+</FrameLayout>

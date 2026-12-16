@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#000000"
+    android:padding="12dp"
+    tools:context=".GameActivity">
+
+    <!-- Top Retro HUD Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="8dp"
+        android:background="#0A1A0A"
+        android:layout_marginBottom="8dp">
+
+        <TextView
+            android:id="@+id/TvBombsLeft"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="מוקשים: 10"
+            android:textColor="#09D110"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:gravity="center" />
+
+        <Button
+            android:id="@+id/BtnReset"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:text="משחק חדש"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:backgroundTint="#09D110"
+            android:textColor="@color/black" />
+
+        <TextView
+            android:id="@+id/TvTimer"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="000"
+            android:textColor="#09D110"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:gravity="end" />
+
+    </LinearLayout>
+
+    <!-- Controls Row: Mode Toggle + Difficulty -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginBottom="8dp">
+
+        <Button
+            android:id="@+id/BtnModeToggle"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_weight="1"
+            android:text="מצב: חפירה"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:backgroundTint="#09D110"
+            android:textColor="@color/black"
+            android:layout_marginEnd="6dp" />
+
+        <Button
+            android:id="@+id/BtnDifficulty"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_weight="1"
+            android:text="לוח: 9x9 (12%)"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:backgroundTint="#0D3B0E"
+            android:textColor="#09D110"
+            android:layout_marginStart="6dp" />
+
+    </LinearLayout>
+
+    <!-- Custom Canvas Board View -->
+    <com.example.yoavproject2.MinesweeperBoardView
+        android:id="@+id/BoardView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <!-- Bottom Black Control Bar: Zoom + Touch Pan Pad -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="#000000"
+        android:paddingTop="8dp">
+
+        <!-- Zoom Slider Row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="6dp"
+            android:background="#0A1A0A"
+            android:layout_marginBottom="8dp">
+
+            <TextView
+                android:id="@+id/TvZoomLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="זום: 1.0x"
+                android:textColor="#09D110"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:layout_marginEnd="8dp" />
+
+            <SeekBar
+                android:id="@+id/SeekZoom"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="200"
+                android:progress="0"
+                android:progressTint="#09D110"
+                android:thumbTint="#09D110"
+                android:progressBackgroundTint="#3309D110" />
+
+            <Button
+                android:id="@+id/BtnResetZoom"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:minWidth="48dp"
+                android:text="1x"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:backgroundTint="#0D3B0E"
+                android:textColor="#09D110"
+                android:layout_marginStart="8dp" />
+
+        </LinearLayout>
+
+        <!-- Dedicated Black Trackpad to Pan the Board Safely -->
+        <FrameLayout
+            android:id="@+id/PanPad"
+            android:layout_width="match_parent"
+            android:layout_height="88dp"
+            android:background="@drawable/retro_pan_pad_bg">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="משטח הזזה - גרור כאן להזזת הלוח"
+                android:textColor="#6609D110"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+        </FrameLayout>
+
+    </LinearLayout>
+
+</LinearLayout>
