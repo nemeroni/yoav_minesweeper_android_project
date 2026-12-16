@@ -47,7 +47,9 @@ public class HomeActivity extends AppCompatActivity {
         });
 
         btnOptions.setOnClickListener(v -> {
-            Toast.makeText(this, "תפריט אפשרויות יתווסף בהמשך", Toast.LENGTH_SHORT).show();
+            GamePreferences.showBoardSettingsDialog(this, () -> {
+                Toast.makeText(this, "ההגדרות נשמרו בהצלחה!", Toast.LENGTH_SHORT).show();
+            });
         });
 
         btnShop.setOnClickListener(v -> {

@@ -5,7 +5,6 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.ScaleGestureDetector;
 import android.view.View;
@@ -39,11 +38,6 @@ public class GameActivity extends AppCompatActivity implements MinesweeperBoardV
     private final Handler timerHandler = new Handler(Looper.getMainLooper());
     private int secondsElapsed = 0;
     private boolean timerRunning = false;
-
-    // Board configuration (user-configurable size & mine density)
-    private int currentRows = 9;
-    private int currentCols = 9;
-    private int currentDensityPercent = 12;
 
     // Trackpad touch state for panning on the bottom black bar
     private float lastPanTouchX;
@@ -132,100 +126,10 @@ public class GameActivity extends AppCompatActivity implements MinesweeperBoardV
     }
 
     /**
-     * Opens a custom retro dialog allowing the user to pick presets or manually
-     * configure board rows (5..24), columns (5..24), and mine density (5%..40%).
+     * Opens a custom retro settings dialog via GamePreferences.
      */
     private void showBoardSettingsDialog() {
-        View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_board_settings, null);
-
-        TextView tvRowsLabel = dialogView.findViewById(R.id.TvRowsLabel);
-        TextView tvColsLabel = dialogView.findViewById(R.id.TvColsLabel);
-        TextView tvDensityLabel = dialogView.findViewById(R.id.TvDensityLabel);
-
-        SeekBar seekRows = dialogView.findViewById(R.id.SeekRows);
-        SeekBar seekCols = dialogView.findViewById(R.id.SeekCols);
-        SeekBar seekDensity = dialogView.findViewById(R.id.SeekDensity);
-
-        Button btnPresetEasy = dialogView.findViewById(R.id.BtnPresetEasy);
-        Button btnPresetMed = dialogView.findViewById(R.id.BtnPresetMed);
-        Button btnPresetHard = dialogView.findViewById(R.id.BtnPresetHard);
-        Button btnCancel = dialogView.findViewById(R.id.BtnCancelSettings);
-        Button btnApply = dialogView.findViewById(R.id.BtnApplySettings);
-
-        final int minSize = 5;
-        final int minDensity = 5;
-
-        seekRows.setProgress(currentRows - minSize);
-        seekCols.setProgress(currentCols - minSize);
-        seekDensity.setProgress(currentDensityPercent - minDensity);
-
-        Runnable updateLabels = () -> {
-            int rows = seekRows.getProgress() + minSize;
-            int cols = seekCols.getProgress() + minSize;
-            int density = seekDensity.getProgress() + minDensity;
-            int bombCount = calculateBombCount(rows, cols, density);
-
-            tvRowsLabel.setText(String.format(Locale.US, "שורות: %d", rows));
-            tvColsLabel.setText(String.format(Locale.US, "עמודות: %d", cols));
-            tvDensityLabel.setText(String.format(Locale.US, "צפיפות מוקשים: %d%% (%d מוקשים)", density, bombCount));
-        };
-
-        updateLabels.run();
-
-        SeekBar.OnSeekBarChangeListener sliderListener = new SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                updateLabels.run();
-            }
-
-            @Override
-            public void onStartTrackingTouch(SeekBar seekBar) {}
-
-            @Override
-            public void onStopTrackingTouch(SeekBar seekBar) {}
-        };
-
-        seekRows.setOnSeekBarChangeListener(sliderListener);
-        seekCols.setOnSeekBarChangeListener(sliderListener);
-        seekDensity.setOnSeekBarChangeListener(sliderListener);
-
-        btnPresetEasy.setOnClickListener(v -> {
-            seekRows.setProgress(9 - minSize);
-            seekCols.setProgress(9 - minSize);
-            seekDensity.setProgress(12 - minDensity);
-        });
-
-        btnPresetMed.setOnClickListener(v -> {
-            seekRows.setProgress(12 - minSize);
-            seekCols.setProgress(12 - minSize);
-            seekDensity.setProgress(15 - minDensity);
-        });
-
-        btnPresetHard.setOnClickListener(v -> {
-            seekRows.setProgress(16 - minSize);
-            seekCols.setProgress(16 - minSize);
-            seekDensity.setProgress(18 - minDensity);
-        });
-
-        AlertDialog dialog = new AlertDialog.Builder(this)
-                .setView(dialogView)
-                .create();
-
-        btnCancel.setOnClickListener(v -> dialog.dismiss());
-        btnApply.setOnClickListener(v -> {
-            currentRows = seekRows.getProgress() + minSize;
-            currentCols = seekCols.getProgress() + minSize;
-            currentDensityPercent = seekDensity.getProgress() + minDensity;
-            dialog.dismiss();
-            startNewGame();
-        });
-
-        dialog.show();
-    }
-
-    private int calculateBombCount(int rows, int cols, int densityPercent) {
-        int rawBombs = Math.round((rows * cols) * (densityPercent / 100f));
-        return Math.max(1, Math.min(rawBombs, rows * cols - 9));
+        GamePreferences.showBoardSettingsDialog(this, this::startNewGame);
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -301,9 +205,15 @@ public class GameActivity extends AppCompatActivity implements MinesweeperBoardV
         boardView.resetZoom();
         tvZoomLabel.setText("זום: 1.0x");
 
-        int totalBombs = calculateBombCount(currentRows, currentCols, currentDensityPercent);
-        btnDifficulty.setText(String.format(Locale.US, "לוח: %dx%d (%d%%)", currentRows, currentCols, currentDensityPercent));
-        boardView.resetGame(currentRows, currentCols, totalBombs);
+        int rows = GamePreferences.getRows(this);
+        int cols = GamePreferences.getCols(this);
+        int density = GamePreferences.getDensity(this);
+        long flagHoldDuration = GamePreferences.getFlagHoldDuration(this);
+
+        int totalBombs = GamePreferences.calculateBombCount(rows, cols, density);
+        btnDifficulty.setText(String.format(Locale.US, "לוח: %dx%d (%d%%)", rows, cols, density));
+        boardView.setFlagHoldDuration(flagHoldDuration);
+        boardView.resetGame(rows, cols, totalBombs);
     }
 
     private void startTimer() {

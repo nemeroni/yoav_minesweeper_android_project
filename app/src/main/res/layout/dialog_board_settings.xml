@@ -122,6 +122,27 @@
         android:progressTint="#09D110"
         android:thumbTint="#09D110"
         android:progressBackgroundTint="#3309D110"
+        android:layout_marginBottom="12dp" />
+
+    <!-- Flag Hold Duration Slider -->
+    <TextView
+        android:id="@+id/TvFlagHoldLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="משך לחיצה לדגל: 200ms"
+        android:textColor="#09D110"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <SeekBar
+        android:id="@+id/SeekFlagHold"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:max="35"
+        android:progress="15"
+        android:progressTint="#09D110"
+        android:thumbTint="#09D110"
+        android:progressBackgroundTint="#3309D110"
         android:layout_marginBottom="16dp" />
 
     <!-- Action Buttons -->

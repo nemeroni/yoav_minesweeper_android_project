@@ -6,13 +6,14 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Typeface;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.AttributeSet;
-import android.view.GestureDetector;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
 
-import androidx.annotation.NonNull;
+
 
 import java.util.Random;
 
@@ -61,7 +62,13 @@ public class MinesweeperBoardView extends View {
     private final Paint boardFramePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF tileRect = new RectF();
 
-    private GestureDetector gestureDetector;
+    private final Handler touchHandler = new Handler(Looper.getMainLooper());
+    private Runnable longPressRunnable;
+    private boolean isLongPressTriggered = false;
+    private float touchDownX, touchDownY;
+    private long flagHoldDuration = 130L; // Tuned duration  for quick flag placement
+    private int touchSlop;
+
     private OnGameEventListener listener;
 
     public MinesweeperBoardView(Context context) {
@@ -90,24 +97,13 @@ public class MinesweeperBoardView extends View {
         boardFramePaint.setColor(Color.parseColor("#09D110"));
         boardFramePaint.setStrokeWidth(4f);
 
-        gestureDetector = new GestureDetector(context, new GestureDetector.SimpleOnGestureListener() {
-            @Override
-            public boolean onDown(@NonNull MotionEvent e) {
-                return true;
-            }
+        touchSlop = android.view.ViewConfiguration.get(context).getScaledTouchSlop();
 
-            @Override
-            public boolean onSingleTapUp(@NonNull MotionEvent e) {
-                handleTouch(e.getX(), e.getY(), false);
-                return true;
-            }
-
-            @Override
-            public void onLongPress(@NonNull MotionEvent e) {
-                performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
-                handleTouch(e.getX(), e.getY(), true);
-            }
-        });
+        longPressRunnable = () -> {
+            isLongPressTriggered = true;
+            performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+            handleTouch(touchDownX, touchDownY, true);
+        };
 
         resetGame(rows, cols, totalBombs);
     }
@@ -117,6 +113,14 @@ public class MinesweeperBoardView extends View {
         if (listener != null) {
             listener.onFlagsChanged(totalBombs - flagCount);
         }
+    }
+
+    public void setFlagHoldDuration(long durationMs) {
+        this.flagHoldDuration = Math.max(50L, durationMs);
+    }
+
+    public long getFlagHoldDuration() {
+        return flagHoldDuration;
     }
 
     public void setFlagMode(boolean flagMode) {
@@ -301,7 +305,38 @@ public class MinesweeperBoardView extends View {
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
-        return gestureDetector.onTouchEvent(event) || super.onTouchEvent(event);
+        switch (event.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                touchDownX = event.getX();
+                touchDownY = event.getY();
+                isLongPressTriggered = false;
+                touchHandler.postDelayed(longPressRunnable, flagHoldDuration);
+                return true;
+
+            case MotionEvent.ACTION_MOVE:
+                if (!isLongPressTriggered) {
+                    float dx = Math.abs(event.getX() - touchDownX);
+                    float dy = Math.abs(event.getY() - touchDownY);
+                    if (dx > touchSlop || dy > touchSlop) {
+                        touchHandler.removeCallbacks(longPressRunnable);
+                    }
+                }
+                break;
+
+            case MotionEvent.ACTION_UP:
+                touchHandler.removeCallbacks(longPressRunnable);
+                if (!isLongPressTriggered) {
+                    handleTouch(touchDownX, touchDownY, false);
+                }
+                isLongPressTriggered = false;
+                return true;
+
+            case MotionEvent.ACTION_CANCEL:
+                touchHandler.removeCallbacks(longPressRunnable);
+                isLongPressTriggered = false;
+                break;
+        }
+        return super.onTouchEvent(event);
     }
 
     private void handleTouch(float touchX, float touchY, boolean isLongPress) {
