@@ -28,6 +28,7 @@ public class GameActivity extends AppCompatActivity implements MinesweeperBoardV
     private TextView tvTimer;
     private TextView tvZoomLabel;
     private Button btnReset;
+    private Button btnBackHome;
     private Button btnModeToggle;
     private Button btnDifficulty;
     private Button btnResetZoom;
@@ -70,6 +71,7 @@ public class GameActivity extends AppCompatActivity implements MinesweeperBoardV
         tvTimer = findViewById(R.id.TvTimer);
         tvZoomLabel = findViewById(R.id.TvZoomLabel);
         btnReset = findViewById(R.id.BtnReset);
+        btnBackHome = findViewById(R.id.BtnBackHome);
         btnModeToggle = findViewById(R.id.BtnModeToggle);
         btnDifficulty = findViewById(R.id.BtnDifficulty);
         btnResetZoom = findViewById(R.id.BtnResetZoom);
@@ -78,6 +80,8 @@ public class GameActivity extends AppCompatActivity implements MinesweeperBoardV
         boardView = findViewById(R.id.BoardView);
 
         boardView.setOnGameEventListener(this);
+
+        btnBackHome.setOnClickListener(v -> finish());
 
         btnReset.setOnClickListener(v -> startNewGame());
 

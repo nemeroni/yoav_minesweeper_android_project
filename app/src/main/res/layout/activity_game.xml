@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
@@ -53,7 +54,7 @@
 
     </LinearLayout>
 
-    <!-- Controls Row: Mode Toggle + Difficulty -->
+    <!-- Controls Row: Home + Mode Toggle + Board Settings -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -61,13 +62,37 @@
         android:layout_marginBottom="8dp">
 
         <Button
+            android:id="@+id/BtnBackHome"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="10dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="לתפריט"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:backgroundTint="#1F1F1F"
+            android:textColor="#09D110"
+            android:layout_marginEnd="6dp" />
+
+        <Button
             android:id="@+id/BtnModeToggle"
             android:layout_width="0dp"
             android:layout_height="44dp"
-            android:layout_weight="1"
+            android:layout_weight="0.9"
+            android:paddingHorizontal="6dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
             android:text="מצב: חפירה"
-            android:textSize="14sp"
+            android:textSize="13sp"
             android:textStyle="bold"
+            android:maxLines="1"
+            app:autoSizeTextType="uniform"
+            app:autoSizeMinTextSize="10sp"
+            app:autoSizeMaxTextSize="13sp"
+            app:autoSizeStepGranularity="1sp"
             android:backgroundTint="#09D110"
             android:textColor="@color/black"
             android:layout_marginEnd="6dp" />
@@ -76,13 +101,20 @@
             android:id="@+id/BtnDifficulty"
             android:layout_width="0dp"
             android:layout_height="44dp"
-            android:layout_weight="1"
+            android:layout_weight="1.3"
+            android:paddingHorizontal="6dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
             android:text="לוח: 9x9 (12%)"
-            android:textSize="14sp"
+            android:textSize="13sp"
             android:textStyle="bold"
+            android:maxLines="1"
+            app:autoSizeTextType="uniform"
+            app:autoSizeMinTextSize="9sp"
+            app:autoSizeMaxTextSize="13sp"
+            app:autoSizeStepGranularity="1sp"
             android:backgroundTint="#0D3B0E"
-            android:textColor="#09D110"
-            android:layout_marginStart="6dp" />
+            android:textColor="#09D110" />
 
     </LinearLayout>
 

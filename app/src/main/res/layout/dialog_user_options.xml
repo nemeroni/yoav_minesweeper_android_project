@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="20dp"
+    android:background="#0A1A0A">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:text="אפשרויות וחווית משתמש"
+        android:textColor="#09D110"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="16dp" />
+
+    <!-- Flag Hold Duration Slider -->
+    <TextView
+        android:id="@+id/TvFlagHoldLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="משך לחיצה להצבת דגל: 200ms"
+        android:textColor="#09D110"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <SeekBar
+        android:id="@+id/SeekFlagHold"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:max="35"
+        android:progress="15"
+        android:progressTint="#09D110"
+        android:thumbTint="#09D110"
+        android:progressBackgroundTint="#3309D110"
+        android:layout_marginBottom="20dp" />
+
+    <!-- Action Buttons -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/BtnCancelOptions"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:text="ביטול"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:backgroundTint="#1F1F1F"
+            android:textColor="#09D110"
+            android:layout_marginEnd="6dp" />
+
+        <Button
+            android:id="@+id/BtnSaveOptions"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:text="שמור הגדרות"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:backgroundTint="#09D110"
+            android:textColor="@color/black"
+            android:layout_marginStart="6dp" />
+
+    </LinearLayout>
+
+</LinearLayout>
