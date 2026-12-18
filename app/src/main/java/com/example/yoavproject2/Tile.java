@@ -25,8 +25,8 @@ public class Tile {
         return isRevealed;
     }
 
-    public void setBomb(boolean bomb) {
-        this.isBomb = bomb;
+    public void setBomb() {
+        this.isBomb = true;
     }
 
     public boolean isBomb() {
