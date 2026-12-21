@@ -1,6 +1,4 @@
-package com.example.yoavproject2;
-
-import android.annotation.SuppressLint;
+package com.example.yoavproject2.gameLogic;
 
 public class Tile {
     private boolean isBomb;

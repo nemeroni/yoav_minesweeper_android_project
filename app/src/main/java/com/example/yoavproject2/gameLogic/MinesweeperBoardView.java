@@ -1,5 +1,10 @@
-package com.example.yoavproject2;
+package com.example.yoavproject2.gameLogic;
 
+import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.util.AttributeSet;
 import android.view.View;
 
 import java.util.Random;
@@ -12,6 +17,11 @@ public class MinesweeperBoardView extends View {
             void OnGameLost();
         }
 
+    public MinesweeperBoardView(Context context, AttributeSet attrs){
+        super(context,attrs);
+        setupPaints();
+    }
+
     private int rows = 9;
     private int cols = 9;
     private int totalBombs = 10;
@@ -22,6 +32,24 @@ public class MinesweeperBoardView extends View {
     private boolean gameWon = false;
     private boolean flagMode = false;
     private int flagCount = 0;
+
+    private float tileSize=0;
+    private float offsetX=0;
+    private float offsetY=0;
+    private Paint tilePaint = new Paint();
+    private Paint symbolePaint = new Paint();
+
+    private void setupPaints(){
+        tilePaint.setColor(0xFF09D110);
+        tilePaint.setStyle(Paint.Style.FILL);
+        tilePaint.setAntiAlias(true);
+
+        symbolePaint.setColor(Color.BLACK);
+        symbolePaint.setStyle(Paint.Style.FILL);
+        symbolePaint.setAntiAlias(true);
+        symbolePaint.setTextAlign(Paint.Align.CENTER);
+
+    }
 
     public void resetGame(int rows, int cols,int bombCount){
         firstMove = true;
@@ -86,5 +114,15 @@ public class MinesweeperBoardView extends View {
             return false;
         }
         return true;
+    }
+
+    @Override
+    protected void onDraw(Canvas canvas){
+        super.onDraw(canvas);
+        if(board==null||getWidth()==0||getHeight()==0||rows==0||cols==0){return;}
+
+        tileSize = Math.min(getWidth()/(float)cols,getHeight()/(float)rows);
+        offsetX = (getWidth() - tileSize * cols) / 2f;
+        offsetY = (getHeight() - tileSize * rows) / 2f;
     }
 }

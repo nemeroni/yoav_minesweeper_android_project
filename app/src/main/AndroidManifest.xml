@@ -29,7 +29,7 @@
             android:name=".HomeActivity"
             android:exported="false" />
         <activity
-            android:name=".GameActivity"
+            android:name=".gameLogic.GameActivity"
             android:exported="false" />
     </application>
 

@@ -12,6 +12,8 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.yoavproject2.gameLogic.GameActivity;
+
 public class HomeActivity extends AppCompatActivity {
 
     private TextView tvWelcome;

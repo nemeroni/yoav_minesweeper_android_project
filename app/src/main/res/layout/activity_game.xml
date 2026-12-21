@@ -8,7 +8,7 @@
     android:orientation="vertical"
     android:background="#000000"
     android:padding="12dp"
-    tools:context=".GameActivity">
+    tools:context=".gameLogic.GameActivity">
 
     <!-- Top Retro HUD Bar -->
     <LinearLayout
@@ -119,7 +119,7 @@
     </LinearLayout>
 
     <!-- Custom Canvas Board View -->
-    <com.example.yoavproject2.MinesweeperBoardView
+    <com.example.yoavproject2.gameLogic.MinesweeperBoardView
         android:id="@+id/BoardView"
         android:layout_width="match_parent"
         android:layout_height="0dp"
