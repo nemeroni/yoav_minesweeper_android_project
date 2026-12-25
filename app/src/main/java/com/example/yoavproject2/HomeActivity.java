@@ -44,17 +44,12 @@ public class HomeActivity extends AppCompatActivity {
         }
 
         btnPlay.setOnClickListener(v -> {
-            GamePreferences.showBoardSettingsDialog(this, "התחל משחק", () -> {
+
                 Intent intent = new Intent(HomeActivity.this, GameActivity.class);
                 startActivity(intent);
-            });
+
         });
 
-        btnOptions.setOnClickListener(v -> {
-            GamePreferences.showUserOptionsDialog(this, () -> {
-                Toast.makeText(this, "הגדרות המשתמש נשמרו בהצלחה!", Toast.LENGTH_SHORT).show();
-            });
-        });
 
         btnShop.setOnClickListener(v -> {
             Toast.makeText(this, "החנות תתווסף בהמשך", Toast.LENGTH_SHORT).show();

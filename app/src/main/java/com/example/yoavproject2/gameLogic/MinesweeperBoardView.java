@@ -10,7 +10,7 @@ import android.view.View;
 import java.util.Random;
 
 public class MinesweeperBoardView extends View {
-        public interface OnGameEventListner{
+        public interface onGameEventListener {
             void onFirstMove();
             void onFlagsChanged(int remainingBombs);
             void onGameWon();
@@ -20,6 +20,7 @@ public class MinesweeperBoardView extends View {
     public MinesweeperBoardView(Context context, AttributeSet attrs){
         super(context,attrs);
         setupPaints();
+        resetGame(rows,cols,totalBombs);
     }
 
     private int rows = 9;
@@ -37,17 +38,17 @@ public class MinesweeperBoardView extends View {
     private float offsetX=0;
     private float offsetY=0;
     private Paint tilePaint = new Paint();
-    private Paint symbolePaint = new Paint();
+    private Paint symbolPaint = new Paint();
 
     private void setupPaints(){
         tilePaint.setColor(0xFF09D110);
         tilePaint.setStyle(Paint.Style.FILL);
         tilePaint.setAntiAlias(true);
 
-        symbolePaint.setColor(Color.BLACK);
-        symbolePaint.setStyle(Paint.Style.FILL);
-        symbolePaint.setAntiAlias(true);
-        symbolePaint.setTextAlign(Paint.Align.CENTER);
+        symbolPaint.setColor(Color.BLACK);
+        symbolPaint.setStyle(Paint.Style.FILL);
+        symbolPaint.setAntiAlias(true);
+        symbolPaint.setTextAlign(Paint.Align.CENTER);
 
     }
 
@@ -55,14 +56,19 @@ public class MinesweeperBoardView extends View {
         firstMove = true;
         gameOver = false;
         gameWon = false;
-        totalBombs = Math.min(1,Math.max(bombCount,(cols*rows)-9));
+        totalBombs = Math.max(1,Math.min(bombCount,(cols*rows)-9));
         flagCount = 0;
+
+        this.rows = rows;
+        this.cols =cols;
+        board = new Tile[rows][cols];
 
         for(int r = 0; r < rows; r++){
             for(int c = 0; c < cols; c++){
                 board[r][c] = new Tile(false);
             }
         }
+        invalidate();
     }
 /**set the bombs AFTER player clicks the first tile.*/
     public void placeBombs(int startRow,int startCol){
@@ -108,6 +114,7 @@ public class MinesweeperBoardView extends View {
                 board[r][c].setNearbyBombs(nearbyBombs);
             }
         }
+        invalidate();
     }
     private boolean isValid(int row,int col){
         if (row<0||row>=rows||col<0||col>=cols){
@@ -124,5 +131,17 @@ public class MinesweeperBoardView extends View {
         tileSize = Math.min(getWidth()/(float)cols,getHeight()/(float)rows);
         offsetX = (getWidth() - tileSize * cols) / 2f;
         offsetY = (getHeight() - tileSize * rows) / 2f;
+
+        float left = 0,top=0,right=0,bottom=0;
+
+        for(int r = 0; r < rows; r++){
+            for(int c = 0; c < cols; c++){
+                left = offsetX+ c * tileSize;
+                right = left + tileSize;
+                top = offsetY + r * tileSize;
+                bottom = top + tileSize;
+                canvas.drawRect(left +2f,top +2f,right -2f,bottom -2f,tilePaint );
+            }
+        }
     }
 }
