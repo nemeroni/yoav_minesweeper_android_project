@@ -7,7 +7,6 @@ import android.graphics.Paint;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
-import android.view.MotionEvent;
 
 import java.util.Random;
 
@@ -41,19 +40,10 @@ public class MinesweeperBoardView extends View {
     private float offsetY=0;
     private Paint tilePaint = new Paint();
     private Paint symbolPaint = new Paint();
+    private Paint revealedTilePaint = new Paint();
 
-    private void setupPaints(){
-        tilePaint.setColor(0xFF09D110);
-        tilePaint.setStyle(Paint.Style.FILL);
-        tilePaint.setAntiAlias(true);
 
-        symbolPaint.setColor(Color.BLACK);
-        symbolPaint.setStyle(Paint.Style.FILL);
-        symbolPaint.setAntiAlias(true);
-        symbolPaint.setTextAlign(Paint.Align.CENTER);
-
-    }
-
+    /**game logic related methods*/
     public void resetGame(int rows, int cols,int bombCount){
         firstMove = true;
         gameOver = false;
@@ -125,6 +115,57 @@ public class MinesweeperBoardView extends View {
         return true;
     }
 
+    private void revealTile(int row,int col){
+        if (!isValid(row,col)) {
+            return;
+        }
+
+        Tile tile = board[row][col];
+        if(tile.isRevealed()){return;}
+
+        if(tile.isFlagged()){
+            return;
+        }
+
+        if(tile.getNearbyBombs() !=0){
+            tile.reveal();
+            return;
+        }
+
+
+
+        tile.reveal();
+
+        revealTile(row-1,col+1);
+        revealTile(row+1,col+1);
+        revealTile(row,col+1);
+
+        revealTile(row-1,col);
+        revealTile(row+1,col);
+
+        revealTile(row-1,col-1);
+        revealTile(row+1,col-1);
+        revealTile(row,col-1);
+
+    }
+
+    /** drawing related methods */
+    private void setupPaints(){
+        tilePaint.setColor(0xFF09D110);
+        tilePaint.setStyle(Paint.Style.FILL);
+        tilePaint.setAntiAlias(true);
+
+        symbolPaint.setColor(Color.BLACK);
+        symbolPaint.setStyle(Paint.Style.FILL);
+        symbolPaint.setAntiAlias(true);
+        symbolPaint.setTextAlign(Paint.Align.CENTER);
+
+        revealedTilePaint.setColor(0xFF4F4F4F);
+        revealedTilePaint.setStyle(Paint.Style.FILL);
+        revealedTilePaint.setAntiAlias(true);
+
+    }
+
     @Override
     protected void onDraw(Canvas canvas){
         super.onDraw(canvas);
@@ -135,6 +176,7 @@ public class MinesweeperBoardView extends View {
         offsetY = (getHeight() - tileSize * rows) / 2f;
 
         float left = 0,top=0,right=0,bottom=0;
+        symbolPaint.setTextSize(tileSize* 0.5f);
 
         for(int r = 0; r < rows; r++){
             for(int c = 0; c < cols; c++){
@@ -142,9 +184,43 @@ public class MinesweeperBoardView extends View {
                 right = left + tileSize;
                 top = offsetY + r * tileSize;
                 bottom = top + tileSize;
-                canvas.drawRect(left +2f,top +2f,right -2f,bottom -2f,tilePaint );
+                drawTile(canvas,board[r][c],left +2f,top +2f,right -2f,bottom -2f);
             }
         }
+    }
+    private void drawTile(Canvas canvas, Tile tile, float left, float top, float right, float bottom) {
+        float centerX = (left + right) / 2f;
+        Paint.FontMetrics fm = symbolPaint.getFontMetrics();
+        float centerY = (top + bottom) / 2f - (fm.ascent + fm.descent) / 2f;
+
+        if (!tile.isRevealed()) {
+            canvas.drawRect(left, top, right, bottom, tilePaint);
+            if (tile.isFlagged()) {
+                symbolPaint.setColor(Color.RED);
+                canvas.drawText("F", centerX, centerY, symbolPaint);
+            }
+            return;
+        }
+
+        canvas.drawRect(left, top, right, bottom, revealedTilePaint);
+
+        if (tile.isBomb()) {
+            symbolPaint.setColor(Color.BLACK);
+            canvas.drawText("B", centerX, centerY, symbolPaint);
+        } else if (tile.getNearbyBombs() > 0) {
+            symbolPaint.setColor(Color.BLACK);
+            canvas.drawText(String.valueOf(tile.getNearbyBombs()), centerX, centerY, symbolPaint);
+        }
+    }
+
+
+
+    /**touch related methods*/
+
+    @Override
+    public boolean performClick() {
+        super.performClick();
+        return true;
     }
 
     @Override
@@ -163,10 +239,38 @@ public class MinesweeperBoardView extends View {
             return false;
         }
 
+        Tile pressedTile = board[row][col];
+
         performClick();
 
-        // כאן תוסיף את הטיפול ב-board[row][col]:
-        // מצב דגל vs חשיפה, placeBombs אם firstMove, ובדיקת פצצה/ניצחון
+        if(flagMode){
+            if(!pressedTile.isRevealed()) {
+                pressedTile.toggleFlag();
+                if(pressedTile.isFlagged()){
+                    flagCount++;
+                }
+                else{
+                    flagCount--;
+                }
+            }
+        }
+        else{
+            if(pressedTile.isFlagged()||pressedTile.isRevealed()) {
+                return true;
+            }
+            if(firstMove){
+                placeBombs(row,col);
+            }
+
+            if(pressedTile.isBomb()){
+                pressedTile.reveal();
+                gameOver=true;
+            }
+
+            revealTile(row,col);
+
+        }
+
 
         invalidate();
         return true;
