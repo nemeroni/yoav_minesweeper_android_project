@@ -5,7 +5,9 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.util.AttributeSet;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.MotionEvent;
 
 import java.util.Random;
 
@@ -143,5 +145,30 @@ public class MinesweeperBoardView extends View {
                 canvas.drawRect(left +2f,top +2f,right -2f,bottom -2f,tilePaint );
             }
         }
+    }
+
+    @Override
+    public boolean onTouchEvent(MotionEvent event){
+        if (gameOver || gameWon || board == null || tileSize == 0) {
+            return false;
+        }
+
+        if (event.getAction() != MotionEvent.ACTION_DOWN) {
+            return false;
+        }
+
+        int col = (int) Math.floor((event.getX() - offsetX) / tileSize);
+        int row = (int) Math.floor((event.getY() - offsetY) / tileSize);
+        if (!isValid(row, col)) {
+            return false;
+        }
+
+        performClick();
+
+        // כאן תוסיף את הטיפול ב-board[row][col]:
+        // מצב דגל vs חשיפה, placeBombs אם firstMove, ובדיקת פצצה/ניצחון
+
+        invalidate();
+        return true;
     }
 }
