@@ -7,7 +7,8 @@ import android.graphics.Paint;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
-
+import android.view.GestureDetector;
+import android.view.HapticFeedbackConstants;
 import java.util.Random;
 
 public class MinesweeperBoardView extends View {
@@ -21,6 +22,7 @@ public class MinesweeperBoardView extends View {
     public MinesweeperBoardView(Context context, AttributeSet attrs){
         super(context,attrs);
         setupPaints();
+        setupGestureDetector();
         resetGame(rows,cols,totalBombs);
     }
 
@@ -34,6 +36,9 @@ public class MinesweeperBoardView extends View {
     private boolean gameWon = false;
     private boolean flagMode = false;
     private int flagCount = 0;
+    private onGameEventListener listener;
+    private GestureDetector gestureDetector;
+
 
     private float tileSize=0;
     private float offsetX=0;
@@ -44,23 +49,95 @@ public class MinesweeperBoardView extends View {
 
 
     /**game logic related methods*/
-    public void resetGame(int rows, int cols,int bombCount){
+    public void setOnGameEventListener(onGameEventListener listener) {
+        this.listener = listener;
+    }
+
+    public void restartGame() {
+        resetGame(this.rows, this.cols, this.totalBombs);
+    }
+
+    public void setFlagMode(boolean flagMode) {
+        this.flagMode = flagMode;
+    }
+
+    public boolean isFlagMode() {
+        return flagMode;
+    }
+
+    public int getRows() {
+        return rows;
+    }
+
+    public int getCols() {
+        return cols;
+    }
+
+    public int getTotalBombs() {
+        return totalBombs;
+    }
+
+    public void resetGame(int rows, int cols, int bombCount) {
+        this.rows = Math.max(4, rows);
+        this.cols = Math.max(4, cols);
+        int maxBombs = (this.rows * this.cols) - 9;
+        this.totalBombs = Math.max(1, Math.min(bombCount, maxBombs));
+
         firstMove = true;
         gameOver = false;
         gameWon = false;
-        totalBombs = Math.max(1,Math.min(bombCount,(cols*rows)-9));
         flagCount = 0;
 
-        this.rows = rows;
-        this.cols =cols;
-        board = new Tile[rows][cols];
-
-        for(int r = 0; r < rows; r++){
-            for(int c = 0; c < cols; c++){
+        board = new Tile[this.rows][this.cols];
+        for (int r = 0; r < this.rows; r++) {
+            for (int c = 0; c < this.cols; c++) {
                 board[r][c] = new Tile(false);
             }
         }
+
+        if (listener != null) {
+            listener.onFlagsChanged(totalBombs);
+        }
         invalidate();
+    }
+
+    private void revealAllBombs() {
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                if (board[r][c].isBomb()) {
+                    board[r][c].reveal();
+                }
+            }
+        }
+    }
+
+    private void checkWin() {
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                if (!board[r][c].isBomb() && !board[r][c].isRevealed()) {
+                    return;
+                }
+            }
+        }
+        gameWon = true;
+        if (listener != null) {
+            listener.onGameWon();
+        }
+    }
+
+    private void toggleFlagOnTile(Tile tile) {
+        if (tile.isRevealed()) {
+            return;
+        }
+        tile.toggleFlag();
+        if (tile.isFlagged()) {
+            flagCount++;
+        } else {
+            flagCount--;
+        }
+        if (listener != null) {
+            listener.onFlagsChanged(totalBombs - flagCount);
+        }
     }
 /**set the bombs AFTER player clicks the first tile.*/
     public void placeBombs(int startRow,int startCol){
@@ -160,7 +237,7 @@ public class MinesweeperBoardView extends View {
         symbolPaint.setAntiAlias(true);
         symbolPaint.setTextAlign(Paint.Align.CENTER);
 
-        revealedTilePaint.setColor(0xFF4F4F4F);
+        revealedTilePaint.setColor(0xFFD0D0D0);
         revealedTilePaint.setStyle(Paint.Style.FILL);
         revealedTilePaint.setAntiAlias(true);
 
@@ -223,56 +300,94 @@ public class MinesweeperBoardView extends View {
         return true;
     }
 
-    @Override
-    public boolean onTouchEvent(MotionEvent event){
+    private void setupGestureDetector() {
+        gestureDetector = new GestureDetector(getContext(), new GestureDetector.SimpleOnGestureListener() {
+            @Override
+            public boolean onDown(MotionEvent e) {
+                return true;
+            }
+
+            @Override
+            public boolean onSingleTapUp(MotionEvent e) {
+                performClick();
+                handleTap(e.getX(), e.getY());
+                return true;
+            }
+
+            @Override
+            public void onLongPress(MotionEvent e) {
+                handleLongPress(e.getX(), e.getY());
+            }
+        });
+    }
+
+    private void handleTap(float x, float y) {
         if (gameOver || gameWon || board == null || tileSize == 0) {
-            return false;
+            return;
         }
 
-        if (event.getAction() != MotionEvent.ACTION_DOWN) {
-            return false;
-        }
-
-        int col = (int) Math.floor((event.getX() - offsetX) / tileSize);
-        int row = (int) Math.floor((event.getY() - offsetY) / tileSize);
+        int col = (int) Math.floor((x - offsetX) / tileSize);
+        int row = (int) Math.floor((y - offsetY) / tileSize);
         if (!isValid(row, col)) {
-            return false;
+            return;
         }
 
         Tile pressedTile = board[row][col];
 
-        performClick();
-
-        if(flagMode){
-            if(!pressedTile.isRevealed()) {
-                pressedTile.toggleFlag();
-                if(pressedTile.isFlagged()){
-                    flagCount++;
-                }
-                else{
-                    flagCount--;
-                }
+        if (flagMode) {
+            toggleFlagOnTile(pressedTile);
+        } else {
+            if (pressedTile.isFlagged() || pressedTile.isRevealed()) {
+                return;
             }
-        }
-        else{
-            if(pressedTile.isFlagged()||pressedTile.isRevealed()) {
-                return true;
-            }
-            if(firstMove){
-                placeBombs(row,col);
+            if (firstMove) {
+                placeBombs(row, col);
+                if (listener != null) {
+                    listener.onFirstMove();
+                }
             }
 
-            if(pressedTile.isBomb()){
+            if (pressedTile.isBomb()) {
                 pressedTile.reveal();
-                gameOver=true;
+                revealAllBombs();
+                gameOver = true;
+                if (listener != null) {
+                    listener.OnGameLost();
+                }
+            } else {
+                revealTile(row, col);
+                checkWin();
             }
+        }
+        invalidate();
+    }
 
-            revealTile(row,col);
-
+    private void handleLongPress(float x, float y) {
+        if (gameOver || gameWon || board == null || tileSize == 0) {
+            return;
         }
 
+        int col = (int) Math.floor((x - offsetX) / tileSize);
+        int row = (int) Math.floor((y - offsetY) / tileSize);
+        if (!isValid(row, col)) {
+            return;
+        }
 
+        Tile pressedTile = board[row][col];
+        if (pressedTile.isRevealed()) {
+            return;
+        }
+
+        toggleFlagOnTile(pressedTile);
+        performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
         invalidate();
-        return true;
+    }
+
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+        if (gameOver || gameWon || board == null || tileSize == 0) {
+            return false;
+        }
+        return gestureDetector.onTouchEvent(event);
     }
 }
