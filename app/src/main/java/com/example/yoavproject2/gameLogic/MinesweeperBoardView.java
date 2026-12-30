@@ -237,7 +237,7 @@ public class MinesweeperBoardView extends View {
         symbolPaint.setAntiAlias(true);
         symbolPaint.setTextAlign(Paint.Align.CENTER);
 
-        revealedTilePaint.setColor(0xFFD0D0D0);
+        revealedTilePaint.setColor(0xFFA9B0A9);
         revealedTilePaint.setStyle(Paint.Style.FILL);
         revealedTilePaint.setAntiAlias(true);
 

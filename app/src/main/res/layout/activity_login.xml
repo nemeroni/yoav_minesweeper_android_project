@@ -24,6 +24,7 @@
     <!-- Username Input -->
     <EditText
         android:id="@+id/EdUser"
+        android:inputType="text"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:textSize="22sp"
